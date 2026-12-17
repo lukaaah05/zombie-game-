@@ -313,36 +313,64 @@ def lancer_combat_a_mort(db, joueur, equipe):
 
 # Sauvegarder la partie
 # Créer un dictionnaire "sauvegarde" vide
-# Mettre le nom du joueur dans sauvegarde["player_name"]
-# Mettre la vague en cours (joueur.actual_wave) dans sauvegarde["actual_wave"]
-# Mettre le nombre de vagues gagnées (joueur.waves) dans sauvegarde["waves"]
-# Créer une liste vide "equipe_sauvegardee"
-# Pour chaque membre de l'équipe :
-#     Ajouter à equipe_sauvegardee un dictionnaire avec le nom et les PV du membre
-# Mettre equipe_sauvegardee dans sauvegarde["equipe"]
-# Enregistrer dans la collection "saves" le document "sauvegarde"
-#     Chercher le document dont player_name est le nom du joueur
-#     Remplacer ce document s'il existe, sinon le créer
+def sauvegarder_partie(db, joueur, equipe):
+	sauvegarde = {}
+	# Mettre le nom du joueur dans sauvegarde["player_name"]
+	sauvegarde["player_name"] = joueur.name
+	# Mettre la vague en cours (joueur.actual_wave) dans sauvegarde["actual_wave"]
+	sauvegarde["actual_wave"] = joueur.actual_wave
+	# Mettre le nombre de vagues gagnées (joueur.waves) dans sauvegarde["waves"]
+	sauvegarde["waves"] = joueur.waves
+	# Créer une liste vide "equipe_sauvegardee"
+	equipe_sauvegardee = []
+	# Pour chaque membre de l'équipe :
+	for membre in equipe:
+		# Ajouter à equipe_sauvegardee un dictionnaire avec le nom et les PV du membre
+		equipe_sauvegardee.append({"name": membre["name"], "hp": membre["hp"]})
+	# Mettre equipe_sauvegardee dans sauvegarde["equipe"]
+	sauvegarde["equipe"] = equipe_sauvegardee
+	# Enregistrer dans la collection "saves" le document "sauvegarde"
+	# Chercher le document dont player_name est le nom du joueur
+	# Remplacer ce document s'il existe, sinon le créer
+	db[SAVES_COLLECTION].replace_one({"player_name": joueur.name}, sauvegarde, upsert=True)
+
 
 # Charger la partie
-# Chercher dans la collection "saves" le document dont player_name est le nom donné
-# Si aucun document n'est trouvé :
-#     Afficher un message "Aucune sauvegarde pour ce joueur"
-#     Retourner None
-# Créer un nouveau Joueur avec le nom du document
-# Mettre la vague du document dans joueur.actual_wave
-# Mettre le nombre de vagues du document dans joueur.waves
-# Créer une liste vide "equipe_chargee"
-# Pour chaque membre sauvegardé dans le document :
-#     Chercher le personnage dont le nom est le nom du membre dans la collection "characters"
-#     Copier ses stats complètes dans un nouveau dictionnaire
-#     Mettre les PV sauvegardés dans ce dictionnaire
-#     Ajouter ce dictionnaire à equipe_chargee
-# Retourner le joueur et equipe_chargee
+def charger_partie(db, nom):
+	# Chercher dans la collection "saves" le document dont player_name est le nom donné
+	sauvegarde = db[SAVES_COLLECTION].find_one({"player_name": nom})
+	# Si aucun document n'est trouvé :
+	if sauvegarde is None:
+		# Afficher un message "Aucune sauvegarde pour ce joueur"
+		print("Aucune sauvegarde pour ce joueur")
+		# Retourner None
+		return None
+	# Créer un nouveau Joueur avec le nom du document
+	joueur = Joueur(sauvegarde["player_name"])
+	# Mettre la vague du document dans joueur.actual_wave
+	joueur.actual_wave = sauvegarde["actual_wave"]
+	# Mettre le nombre de vagues du document dans joueur.waves
+	joueur.waves = sauvegarde["waves"]
+	# Créer une liste vide "equipe_chargee"
+	equipe_chargee = []
+	# Pour chaque membre sauvegardé dans le document :
+	for membre_sauve in sauvegarde["equipe"]:
+		# Chercher le personnage dont le nom est le nom du membre dans la collection "characters"
+		personnage = db["characters"].find_one({"name": membre_sauve["name"]})
+		# Copier ses stats complètes dans un nouveau dictionnaire
+		membre = dict(personnage)
+		# Mettre les PV sauvegardés dans ce dictionnaire
+		membre["hp"] = membre_sauve["hp"]
+		# Ajouter ce dictionnaire à equipe_chargee
+		equipe_chargee.append(membre)
+	# Retourner le joueur et equipe_chargee
+	return joueur, equipe_chargee
+
 
 # Supprimer la sauvegarde
 # Supprimer le document de la collection "saves" dont player_name est le nom du joueur
-
+def supprimer_sauvegarde(db, nom):
+	db[SAVES_COLLECTION].delete_one({"player_name": nom})
 def enregistrer_score(db, score):
 	db.scores.insert_one(score)
 
