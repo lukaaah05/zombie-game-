@@ -4,12 +4,18 @@ import enum
 import pymongo
 import os
 import random
+# Imports et constantes
+import datetime
+
 
 from rich.console import Console
 from rich.panel import Panel
 from rich.columns import Columns
 from rich.align import Align
 
+# Importer la bibliothèque pour la date de sauvegarde
+# Définir le nom de la collection des sauvegardes : "saves"
+SAVE_COLLECTION = "saves"
 
 TEAM_SIZE = 3
 
@@ -304,6 +310,38 @@ def lancer_combat_a_mort(db, joueur, equipe):
 			joueur.actual_wave += 1
 	return joueur.actual_wave
 
+
+# Sauvegarder la partie
+# Créer un dictionnaire "sauvegarde" vide
+# Mettre le nom du joueur dans sauvegarde["player_name"]
+# Mettre la vague en cours (joueur.actual_wave) dans sauvegarde["actual_wave"]
+# Mettre le nombre de vagues gagnées (joueur.waves) dans sauvegarde["waves"]
+# Créer une liste vide "equipe_sauvegardee"
+# Pour chaque membre de l'équipe :
+#     Ajouter à equipe_sauvegardee un dictionnaire avec le nom et les PV du membre
+# Mettre equipe_sauvegardee dans sauvegarde["equipe"]
+# Enregistrer dans la collection "saves" le document "sauvegarde"
+#     Chercher le document dont player_name est le nom du joueur
+#     Remplacer ce document s'il existe, sinon le créer
+
+# Charger la partie
+# Chercher dans la collection "saves" le document dont player_name est le nom donné
+# Si aucun document n'est trouvé :
+#     Afficher un message "Aucune sauvegarde pour ce joueur"
+#     Retourner None
+# Créer un nouveau Joueur avec le nom du document
+# Mettre la vague du document dans joueur.actual_wave
+# Mettre le nombre de vagues du document dans joueur.waves
+# Créer une liste vide "equipe_chargee"
+# Pour chaque membre sauvegardé dans le document :
+#     Chercher le personnage dont le nom est le nom du membre dans la collection "characters"
+#     Copier ses stats complètes dans un nouveau dictionnaire
+#     Mettre les PV sauvegardés dans ce dictionnaire
+#     Ajouter ce dictionnaire à equipe_chargee
+# Retourner le joueur et equipe_chargee
+
+# Supprimer la sauvegarde
+# Supprimer le document de la collection "saves" dont player_name est le nom du joueur
 
 def enregistrer_score(db, score):
 	db.scores.insert_one(score)
