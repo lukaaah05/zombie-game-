@@ -15,7 +15,7 @@ from rich.align import Align
 
 # Importer la bibliothèque pour la date de sauvegarde
 # Définir le nom de la collection des sauvegardes : "saves"
-SAVE_COLLECTION = "saves"
+SAVES_COLLECTION = "saves"
 
 TEAM_SIZE = 3
 
@@ -161,8 +161,7 @@ def est_equipe_en_vie(equipe):
 
 
 def selectionner_monstre_aleatoire(monstres):
-	import random
-	return random.choice(monstres)
+	return copy_entity(random.choice(monstres))
 
 
 # lancer vague (equipe, monstre)
@@ -308,6 +307,7 @@ def lancer_combat_a_mort(db, joueur, equipe):
 		victoire = lancer_vague(joueur, equipe, monstre)
 		if victoire:
 			joueur.actual_wave += 1
+			sauvegarder_partie(db, joueur, equipe)
 	return joueur.actual_wave
 
 
